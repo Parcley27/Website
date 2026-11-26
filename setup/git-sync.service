@@ -10,4 +10,4 @@ StandardOutput=journal
 StandardError=journal
 
 [Install]
-WantedBy=multi-year.target
+WantedBy=multi-user.target
