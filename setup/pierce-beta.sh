@@ -27,6 +27,8 @@ git fetch origin main
 echo -e "${YELLOW}Pulling latest changes from GitHub...${NC}"
 git reset --hard origin/main
 echo -e "${GREEN}Repository updated successfully${NC}"
+# Rebuild the FLICKER paper page from the newest paper markdown on GitHub (never fails the update).
+/usr/local/bin/pierce-flicker.sh "$BETA_DIR/main/flicker" || true
 # Terminal frontend, board and git mirror have no beta copy, so they go live here.
 /usr/local/bin/pierce-sync-subsites.sh
 

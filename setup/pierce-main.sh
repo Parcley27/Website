@@ -66,6 +66,8 @@ rsync -av --delete \
     --exclude='main/ig/' \
     --exclude='main/archive/' \
     "$BETA_DIR/" "$MAIN_DIR/"
+# Fetch the newest FLICKER paper straight into main too, so promoting always ships the latest copy.
+/usr/local/bin/pierce-flicker.sh "$MAIN_DIR/main/flicker" || true
 # Backend dirs run as their own service users (igstudy, archive, notes) and
 # hold secrets like notes-backend/.env (0600) — a blanket chown/chmod here
 # locks the services out of their own data, so skip them.

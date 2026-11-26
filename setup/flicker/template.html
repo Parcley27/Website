@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/flicker/assets/favicons/favicon.ico" sizes="32x32">
+<link rel="icon" href="/flicker/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/flicker/assets/favicons/apple-touch-icon.png">
+<meta name="description" content="FLICKER: a computationally inexpensive deep learning classifier for identifying exoplanet transit candidates in TESS data, designed to run on consumer hardware.">
+<title>FLICKER Project</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f5;
+    --fg: #1a1a1a;
+    --fg-dim: #666666;
+    --border: #d8d8d8;
+    --link: #1a1a1a;
+    --accent: #6fa3ee;
+    --accent-dim: #6fa3ee99;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  header.masthead {
+    font-family: var(--mono);
+    background: var(--accent);
+    color: var(--fg);
+    padding: 14px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header.masthead .brand { font-weight: 400; font-size: 13px; }
+  header.masthead a { color: var(--fg); text-decoration: none; opacity: 0.75; font-size: 13px; }
+  header.masthead a:hover { opacity: 1; text-decoration: underline; }
+  header.masthead nav { display: flex; gap: 18px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  .titleblock { margin-bottom: 8px; }
+  .titleblock h1 {
+    font-family: var(--serif);
+    font-size: 32px;
+    line-height: 1.25;
+    margin: 0 0 10px;
+  }
+  .titleblock { margin-bottom: 28px; }
+
+  .abstract { margin-bottom: 40px; }
+  .abstract-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .abstract p {
+    color: var(--fg);
+    margin: 0;
+  }
+
+  details.collapsible {
+    font-family: var(--mono);
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--bg2);
+    padding: 14px 20px;
+    margin-bottom: 44px;
+    scroll-margin-top: 24px;
+  }
+  details.collapsible[open] { padding-bottom: 18px; }
+  details.collapsible summary.toc-label {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.collapsible summary.toc-label::-webkit-details-marker { display: none; }
+  details.collapsible summary.toc-label::before {
+    content: "+ ";
+    display: inline-block;
+    width: 1em;
+  }
+  details.collapsible[open] summary.toc-label::before { content: "\2212 "; }
+
+  details.toc ul { margin: 12px 0 0; padding-left: 0; list-style: none; }
+  details.toc li { margin-bottom: 6px; }
+  details.toc a { color: var(--link); text-decoration: underline; text-decoration-color: var(--accent-dim); }
+  details.toc a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+  details.appendix { font-size: 17px; font-family: var(--serif); }
+  details.appendix summary.toc-label { font-family: var(--mono); }
+  details.appendix[open] summary.toc-label { margin-bottom: 14px; display: block; }
+  details.appendix p, details.appendix ul { font-family: var(--serif); font-size: 17px; }
+  details.appendix ul { padding-left: 1.4em; }
+  details.appendix li { margin-bottom: 6px; }
+  details.appendix a { color: var(--accent); }
+
+  details.collapsible.nested {
+    border: none;
+    border-left: 2px solid var(--border);
+    background: transparent;
+    padding: 4px 0 4px 16px;
+    margin: 16px 0;
+  }
+  details.collapsible.nested[open] { padding-bottom: 8px; }
+  details.collapsible.nested ul { margin-top: 10px; }
+
+  article h2 {
+    font-family: var(--mono);
+    font-size: 20px;
+    letter-spacing: 0.01em;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    margin: 52px 0 20px;
+  }
+  article h3 {
+    font-family: var(--mono);
+    font-size: 16px;
+    margin: 36px 0 14px;
+  }
+  article h4, article h5 {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    margin: 28px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  article p { margin: 0 0 18px; }
+  article ol, article ul { margin: 0 0 18px; padding-left: 1.4em; }
+  article li { margin-bottom: 6px; }
+  article a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-dim); }
+  article a:hover { text-decoration-color: var(--accent); }
+  article strong { font-weight: 700; }
+
+  figure {
+    margin: 32px 0;
+    text-align: center;
+  }
+  figure img {
+    max-width: 100%;
+    border: 1px solid var(--border);
+  }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-dim);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 24px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  thead th {
+    border-bottom: 2px solid var(--fg);
+    font-weight: 700;
+  }
+
+  a.citation {
+    position: relative;
+    color: var(--accent);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+  a.citation:hover, a.citation:focus {
+    text-decoration: underline;
+  }
+  a.citation::after {
+    content: attr(data-cite);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 320px;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 3px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    text-align: left;
+    white-space: normal;
+    pointer-events: none;
+  }
+  a.citation:hover::after, a.citation:focus::after {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ref-item { scroll-margin-top: 24px; border-radius: 3px; }
+  .ref-item:target {
+    animation: citeFlash 2.2s ease;
+  }
+  @keyframes citeFlash {
+    0% { background: var(--accent); color: var(--bg); }
+    100% { background: transparent; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 32px 16px 60px; }
+    .titleblock h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <span class="brand">pierceoxley.ca/FLICKER</span>
+  <nav>
+    <a href="https://pierceoxley.ca">home</a>
+    <a href="https://github.com/parcley27/flickER">github</a>
+    <a href="https://pierceoxley.ca/flicker/Computationally%20Inexpensive%20Exoplanet%20Classification%20using%20Deep%20Learning.md">markdown</a>
+  </nav>
+</header>
+
+<div class="wrap">
+{{CONTENT}}</div>
+
+<script>
+  document.querySelectorAll("article table").forEach((t) => {
+    const wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    t.parentNode.insertBefore(wrap, t);
+    wrap.appendChild(t);
+  });
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$', right: '$', display: false}]});"></script>
+</body>
+</html>
