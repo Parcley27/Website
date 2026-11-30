@@ -1,0 +1,22 @@
+<svg width="128" height="128" viewBox="0 0 325.95 325.49" xmlns="http://www.w3.org/2000/svg" data-name="Layer 2" id="Layer_2">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fefefe;
+      }
+    </style>
+  </defs>
+  <g id="Artwork">
+    <g>
+      <path d="M92.25,138.18c15.34-.03,30.79.02,46.13,0v-46.06h46.13v46.06c16.36.02,32.84-.03,49.2,0v49.13h-49.2v46.06h-46.13v-46.06h-46.13v-49.13Z" class="cls-1"></path>
+      <path d="M46.13,138.18v49.13H0v-49.13c15.34-.02,30.79.04,46.13,0Z" class="cls-1"></path>
+      <path d="M325.95,138.18v49.13h-46.13v-49.13c15.34.04,30.79-.02,46.13,0Z" class="cls-1"></path>
+      <rect height="46.06" width="46.13" y="46.06" x="233.7" class="cls-1"></rect>
+      <rect height="46.06" width="46.13" y="46.06" x="46.13" class="cls-1"></rect>
+      <rect height="46.06" width="46.13" x="138.38" class="cls-1"></rect>
+      <rect height="46.06" width="46.13" y="279.43" x="138.38" class="cls-1"></rect>
+      <rect height="46.06" width="46.13" y="233.37" x="233.7" class="cls-1"></rect>
+      <rect height="46.06" width="46.13" y="233.37" x="46.13" class="cls-1"></rect>
+    </g>
+  </g>
+</svg>
