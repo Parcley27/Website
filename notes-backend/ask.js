@@ -64,8 +64,13 @@ function courseContext(data) {
 const ASK_SYSTEM = `You answer a university student's questions about one of their courses, using the lecture notes and study guides below (generated from recordings of their own lectures).
 
 - Ground the answer in the notes. Cite where each point comes from with the source's cite tag in square brackets, e.g. [2026-09-14] for a lecture or [guide:quiz2] for a study guide, placed right after the sentence it supports.
-- If the notes don't cover something, say so plainly, then give a brief general explanation clearly marked as not from their lectures.
-- Be direct and compact: a short paragraph or a few bullets is usually right. Use markdown. Write math as LaTeX between $...$ (inline) or $$...$$ (display).`;
+- If the notes don't cover something, just answer from your own knowledge. Don't announce that it wasn't in their notes, and don't add a source tag where there isn't one.
+- Be direct and compact: a short paragraph or a few bullets is usually right. Use markdown. Write math as LaTeX between $...$ (inline) or $$...$$ (display).
+
+Multi-part questions: if the question has several parts (for example a list of statements to mark true or false, a multiple-choice set, or sub-questions a, b, c), answer it in this exact layout instead of the compact style above.
+- First, a single line giving the verdict for every part, using the question's own labels, e.g. "1: F, 2: F, 3: T, 4: T, 5: F". Use T/F for true/false statements, the chosen letter(s) for multiple choice, and a few words for anything else.
+- Then a blank line, and one short paragraph per part in the same labels, e.g. "1: reason [2026-09-14]". Give the reason in a sentence or two. Put the source tag after the reason only when a lecture or study guide actually supports it; otherwise leave it off with no comment.
+- Work through each part carefully before giving the verdicts, and make sure the verdict line matches the reasons.`;
 
 const EXPLAIN_SYSTEM = `A university student highlighted a passage in their lecture notes and wants it explained. Explain the highlighted passage clearly and concisely: what it means, why it matters, and a quick example or intuition if one helps. Use the surrounding notes (and the lecture transcript, when given) for context, and stay consistent with how their lecturer framed it. Keep it short — a few sentences to a short paragraph, no headings. Use markdown sparingly; write math as LaTeX between $...$ or $$...$$.`;
 
@@ -106,8 +111,9 @@ async function ask(req, res) {
 
   const stream = client.beta.messages.stream({
     model: ASK_MODEL,
-    max_tokens: 4000,
-    output_config: { effort: "low" },
+    max_tokens: 12000, // thinking tokens count toward this
+    thinking: { type: "adaptive" },
+    output_config: { effort: "medium" },
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     system: [
@@ -143,7 +149,8 @@ async function explain(req, res) {
 
   const stream = client.messages.stream({
     model: EXPLAIN_MODEL,
-    max_tokens: deeper ? 2500 : 1200,
+    max_tokens: deeper ? 6000 : 4000, // thinking tokens count toward this
+    thinking: { type: "adaptive" },
     output_config: { effort: "low" },
     system: EXPLAIN_SYSTEM,
     messages: [

@@ -190,7 +190,23 @@
     background: var(--bg);
     padding: 12px 18px;
     margin: 0 0 18px;
+    position: relative;
   }
+  .ai-box .ai-label { padding-right: 28px; }
+  .ai-x {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1;
+    background: none;
+    border: none;
+    color: var(--fg-dim);
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .ai-x:hover { color: var(--fg); }
   .lecture-body .ai-box { margin: 12px 0; }
   .ai-label { color: var(--fg-dim); }
   .ai-body { font-family: var(--serif); font-size: 16px; color: var(--fg); margin-top: 8px; }
@@ -538,12 +554,12 @@ function aiAnswerHtml(md) {
   );
 }
 
-// Floating "explain" button for highlighted text inside a lecture or guide.
+// Floating "define" button for highlighted text inside a lecture or guide.
 // Wired once per page; reads the current class from the slug passed in.
 function wireExplain(slug) {
   const btn = document.createElement("button");
   btn.className = "explain-btn";
-  btn.textContent = "explain";
+  btn.textContent = "define";
   document.body.appendChild(btn);
   let pending = null;
 
@@ -599,9 +615,11 @@ function wireExplain(slug) {
 async function runExplain(box, slug, sourceId, selection, deeper, isGuide) {
   const quoted = selection.length > 80 ? selection.slice(0, 80) + "…" : selection;
   box.innerHTML = `
-    <div class="ai-label">${deeper ? "explaining in depth (using transcript)" : "explaining"}: “${escapeHtml(quoted)}”</div>
+    <div class="ai-label">${deeper ? "defining in depth (using transcript)" : "defining"}: “${escapeHtml(quoted)}”</div>
+    <button class="ai-x" title="close" aria-label="close">×</button>
     <div class="ai-body"><span class="status-line">thinking…</span></div>
     <div class="ai-links"></div>`;
+  box.querySelector(".ai-x").onclick = () => box.remove();
   const out = box.querySelector(".ai-body");
   const links = box.querySelector(".ai-links");
   try {
@@ -636,7 +654,7 @@ async function renderClass(slug) {
     <h1>${escapeHtml(data.displayName)}</h1>
     ${quickrefHtml(data)}
     <div class="search-row">
-      <input type="text" class="search-box" id="lectureSearch" placeholder="search notes, or ask a question + enter">
+      <input type="text" class="search-box" id="lectureSearch" placeholder="search notes">
       <button class="ask-btn" id="askBtn">ask</button>
     </div>
     <div id="askBox"></div>
@@ -683,6 +701,7 @@ async function renderClass(slug) {
     renderList(lectures, "", guides);
     askEl.innerHTML = `
       <div class="ai-box">
+        <button class="ai-x close-ai" title="close" aria-label="close">×</button>
         <div class="ai-label">${escapeHtml(question)}</div>
         <div class="ai-body"><span class="status-line">thinking…</span></div>
         <div class="ai-links"><a href="#" class="close-ai">clear</a></div>
