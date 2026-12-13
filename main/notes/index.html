@@ -171,16 +171,6 @@
 
   .search-row { display: flex; gap: 8px; margin-bottom: 24px; }
   .search-row .search-box { margin-bottom: 0; flex: 1; min-width: 0; }
-  .ask-btn {
-    font-family: var(--mono);
-    font-size: 13px;
-    background: var(--bg);
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 0 14px;
-    cursor: pointer;
-  }
-  .ask-btn:hover { background: var(--accent); color: var(--fg); }
 
   .ai-box {
     font-family: var(--mono);
@@ -654,8 +644,7 @@ async function renderClass(slug) {
     <h1>${escapeHtml(data.displayName)}</h1>
     ${quickrefHtml(data)}
     <div class="search-row">
-      <input type="text" class="search-box" id="lectureSearch" placeholder="search notes">
-      <button class="ask-btn" id="askBtn">ask</button>
+      <input type="text" class="search-box" id="lectureSearch" autocomplete="off">
     </div>
     <div id="askBox"></div>
     <div id="guideList"></div>
@@ -689,7 +678,7 @@ async function renderClass(slug) {
     );
   });
 
-  // Enter / "ask" sends the search text as a question about the whole course.
+  // Enter sends the search text as a question about the whole course.
   // The list goes back to unfiltered, since a question isn't a filter term and
   // the answer's citations need their lectures on screen to jump to.
   let askController = null;
@@ -716,7 +705,6 @@ async function renderClass(slug) {
   searchEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") runAsk();
   });
-  document.getElementById("askBtn").addEventListener("click", runAsk);
 
   askEl.addEventListener("click", (e) => {
     if (e.target.classList.contains("close-ai")) {
