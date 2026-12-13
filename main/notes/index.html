@@ -120,7 +120,7 @@
   }
   details.quickref summary::-webkit-details-marker { display: none; }
   details.quickref summary::before { content: "+ "; display: inline-block; width: 1em; }
-  details.quickref[open] summary::before { content: "\2212 "; }
+  details.quickref[open] > summary::before { content: "\2212 "; }
   details.quickref.nested {
     border: none;
     border-left: 2px solid var(--border);
