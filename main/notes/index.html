@@ -7,6 +7,7 @@
 <link rel="icon" href="/notes/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/notes/apple-touch-icon.png">
 <title>Notes</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -467,15 +468,24 @@ function extractSnippets(markdown, query) {
   return output.join("\n");
 }
 
-function lectureHtml(l, query) {
+// Collapsed lectures and guides start empty and render on first open (see the toggle listener in
+// renderClass), so loading a class doesn't parse every lecture's markdown up front.
+// eager=true renders now (used when a view is swapped in already open).
+function lectureBodyHtml(l, query) {
   const bodyMarkdown = query ? extractSnippets(l.notesMarkdown, query) : l.notesMarkdown;
   let notesHtml = marked.parse(bodyMarkdown || "*No notes generated.*");
   if (query) notesHtml = highlight(notesHtml, query);
+  return notesHtml;
+}
+
+function lectureHtml(l, query, eager) {
+  const lazy = !query && !eager;
+  const notesHtml = lazy ? "" : lectureBodyHtml(l, query);
   const topicHtml = query ? highlight(escapeHtml(l.topic), query) : escapeHtml(l.topic);
   return `
     <details class="lecture" data-source="${escapeHtml(l.id)}"${query ? " open" : ""}>
       <summary>${formatDate(l.date)} — ${topicHtml}</summary>
-      <div class="lecture-body">${notesHtml}</div>
+      <div class="lecture-body"${lazy ? ' data-lazy="1"' : ""}>${notesHtml}</div>
       <div class="lecture-links">
         <a href="${API}/media/transcripts/${encodeURIComponent(l.transcriptFile)}">transcript</a>
         <a href="${API}/media/audio/${encodeURIComponent(l.audioFile)}">recording</a>
@@ -486,7 +496,7 @@ function lectureHtml(l, query) {
 
 let GUIDE_TITLES = {};
 
-function guideHtml(g, query) {
+function guideBodyHtml(g, query) {
   const body = query ? extractSnippets(g.notesMarkdown, query) : g.notesMarkdown;
   let html = renderMarkdownWithMath(body || "");
   // [guide:id] in a guide's text becomes a link that opens that guide.
@@ -494,11 +504,17 @@ function guideHtml(g, query) {
     GUIDE_TITLES[id] ? `<a href="#" class="guide-link" data-guide-link="${escapeHtml(id)}">${escapeHtml(GUIDE_TITLES[id])}</a>` : m
   );
   if (query) html = highlight(html, query);
+  return html;
+}
+
+function guideHtml(g, query, eager) {
+  const lazy = !query && !eager;
+  const html = lazy ? "" : guideBodyHtml(g, query);
   const titleHtml = query ? highlight(escapeHtml(g.title), query) : escapeHtml(g.title);
   return `
     <details class="lecture guide" data-guide="${escapeHtml(g.id)}" data-source="${escapeHtml(g.id)}"${query ? " open" : ""}>
       <summary>${titleHtml}</summary>
-      <div class="lecture-body">${html}</div>
+      <div class="lecture-body"${lazy ? ' data-lazy="1"' : ""}>${html}</div>
       ${query ? '<div class="lecture-links"><a href="#" class="show-full-guide">show full guide</a></div>' : ""}
     </details>`;
 }
@@ -655,6 +671,19 @@ async function renderClass(slug) {
   const askEl = document.getElementById("askBox");
   const searchEl = document.getElementById("lectureSearch");
   wireExplain(slug);
+  // Render a collapsed lecture or guide the first time it is opened.
+  wrap.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.open || !d.matches || !d.matches("details[data-source]")) return;
+    const body = d.querySelector(".lecture-body[data-lazy]");
+    if (!body) return;
+    const id = d.dataset.source;
+    const g = d.classList.contains("guide") ? guides.find((x) => x.id === id) : null;
+    const l = g ? null : lectures.find((x) => x.id === id);
+    if (!g && !l) return;
+    body.innerHTML = g ? guideBodyHtml(g, "") : lectureBodyHtml(l, "");
+    body.removeAttribute("data-lazy");
+  }, true);
   // little ascii animation in the empty search box so it reads as interactive
   const frames = ["search", "search.", "search..", "search..."];
   let frameIdx = 0;
@@ -772,7 +801,7 @@ async function renderClass(slug) {
     const g = guides.find((x) => x.id === details.dataset.guide);
     if (!g) return;
     const fresh = document.createElement("div");
-    fresh.innerHTML = guideHtml(g, "");
+    fresh.innerHTML = guideHtml(g, "", true);
     fresh.firstElementChild.open = true;
     details.replaceWith(fresh.firstElementChild);
   });
@@ -787,7 +816,7 @@ async function renderClass(slug) {
     const l = lectures.find((lec) => summaryText.includes(lec.topic));
     if (!l) return;
     const fresh = document.createElement("div");
-    fresh.innerHTML = lectureHtml(l, "");
+    fresh.innerHTML = lectureHtml(l, "", true);
     fresh.firstElementChild.open = true;
     details.replaceWith(fresh.firstElementChild);
   });
