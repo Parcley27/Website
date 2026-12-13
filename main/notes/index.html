@@ -130,6 +130,11 @@
   }
   .quickref-list { font-family: var(--serif); font-size: 15px; margin: 12px 0 0; padding-left: 1.2em; }
   .quickref-list li { margin-bottom: 10px; }
+  .quickref-table-wrap { overflow-x: auto; margin-top: 12px; }
+  .quickref-table { border-collapse: collapse; width: 100%; font-family: var(--serif); font-size: 14px; }
+  .quickref-table th, .quickref-table td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+  .quickref-table th { font-family: var(--mono); font-size: 12px; }
+  .quickref-note { font-family: var(--serif); font-size: 14px; margin: 10px 0 0; }
   .quickref-list .term-name { font-family: var(--mono); font-weight: 700; }
   .quickref-list .eq-name { font-family: var(--mono); font-weight: 700; }
   .quickref-list .eq-expr { display: block; margin: 4px 0; }
@@ -441,7 +446,22 @@ function renderExpression(expr) {
 function quickrefHtml(data) {
   const terms = data.keyTerms || [];
   const equations = data.keyEquations || [];
-  if (terms.length === 0 && equations.length === 0) return "";
+  const tables = data.tables || [];
+  if (terms.length === 0 && equations.length === 0 && tables.length === 0) return "";
+
+  const cell = (tag, v) => `<${tag}>${prettyText(escapeHtml(v))}</${tag}>`;
+  const tablesHtml = tables
+    .map(
+      (t) => `<details class="quickref nested">
+        <summary>${escapeHtml(t.title)}</summary>
+        <div class="quickref-table-wrap"><table class="quickref-table">
+          <thead><tr>${t.columns.map((c) => cell("th", c)).join("")}</tr></thead>
+          <tbody>${t.rows.map((r) => `<tr>${r.map((c) => cell("td", c)).join("")}</tr>`).join("")}</tbody>
+        </table></div>
+        ${t.note ? `<p class="quickref-note">${prettyText(escapeHtml(t.note))}</p>` : ""}
+      </details>`
+    )
+    .join("");
 
   const termsHtml = terms.length
     ? `<details class="quickref nested">
@@ -469,6 +489,7 @@ function quickrefHtml(data) {
       <summary>Quick Reference</summary>
       ${termsHtml}
       ${equationsHtml}
+      ${tablesHtml}
     </details>`;
 }
 
