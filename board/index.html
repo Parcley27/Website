@@ -1059,8 +1059,6 @@ setInterval(loadCalendar, CONFIG.calendarRefreshMinutes * 60000);
 loadWeather();
 setInterval(loadWeather, CONFIG.weatherRefreshMinutes * 60000);
 keepAwake();
-// pick up edits to this file: reload nightly around 3 AM
-setTimeout(function () { location.reload(); }, (((3 * 60 + 5) - (now().getHours() * 60 + now().getMinutes()) + 1440) % 1440 || 1440) * 60000);
 })();
 </script>
 </body>
