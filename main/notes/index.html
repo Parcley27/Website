@@ -655,6 +655,16 @@ async function renderClass(slug) {
   const askEl = document.getElementById("askBox");
   const searchEl = document.getElementById("lectureSearch");
   wireExplain(slug);
+  // little ascii animation in the empty search box so it reads as interactive
+  const frames = ["search", "search.", "search..", "search..."];
+  let frameIdx = 0;
+  if (window.__placeholderTimer) clearInterval(window.__placeholderTimer);
+  window.__placeholderTimer = setInterval(() => {
+    if (!document.body.contains(searchEl)) return clearInterval(window.__placeholderTimer);
+    if (searchEl.value) return;
+    searchEl.placeholder = frames[frameIdx++ % frames.length];
+  }, 450);
+  searchEl.placeholder = frames[0];
   function renderList(filtered, query, filteredGuides) {
     guideEl.innerHTML = filteredGuides.length
       ? `<p class="section-label">study guides</p>${filteredGuides.map((g) => guideHtml(g, query)).join("")}`
