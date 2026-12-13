@@ -133,6 +133,7 @@
   .quickref-list .term-name { font-family: var(--mono); font-weight: 700; }
   .quickref-list .eq-name { font-family: var(--mono); font-weight: 700; }
   .quickref-list .eq-expr { display: block; margin: 4px 0; }
+  .eq-plain { font-family: KaTeX_Main, "Times New Roman", var(--serif), serif; font-size: 1.15em; }
 
   details.lecture {
     font-family: var(--mono);
@@ -383,6 +384,60 @@ function renderEquation(expr, display) {
   }
 }
 
+
+// ---- plain-text maths -> readable HTML -------------------------------------------------------
+// Notes and quick-reference text often carries maths typed as plain text ("T^2 = a^3", "v_rel", "1e-5",
+// "a x b", "sqrt(k/m)"). prettyText() rewrites that into superscripts, subscripts and symbols.
+// prettifyHtml() does the same on rendered HTML, leaving tags, code, links and KaTeX output alone.
+const PRETTY_SUP = "(?:\\(([^()]+)\\)|([-−]?(?:\\d+(?:\\.\\d+)?|[A-Za-zα-ωΑ-Ω]+)))";
+const prettyRules = [
+  [/(?<![\w.])(\d+(?:\.\d+)?)e(-?\d+)(?![\w.]*[A-Za-z])/g, (m, a, b) => `${a}×10<sup>${b.replace("-", "−")}</sup>`],
+  [new RegExp("(?<=[\\w)\\]α-ωΑ-Ω])\\^" + PRETTY_SUP, "g"), (m, p, q) => `<sup>${(p || q).replace(/^-/, "−")}</sup>`],
+  [/(?<=[A-Za-zα-ωΑ-ΩΔ\)])_(?:\{([^}]+)\}|([A-Za-z0-9]+))/g, (m, p, q) => `<sub>${p || q}</sub>`],
+  [/\bsqrt\(/g, "√("],
+  [/\blambda(?=\b|_)/g, "λ"],
+  [/\bepsilon\b/g, "ε"],
+  [/\bomega\b/g, "ω"],
+  [/\bgamma\b/g, "γ"],
+  [/\bpi\b/g, "π"],
+  [/(?<=[\d)π]|<\/su[pb]>) x (?=[\d(A-Za-zπ])/g, " × "],
+  [/(?<=[A-Za-z]) x (?=[\d(π])/g, " × "],
+  [/ \* /g, " × "],
+];
+function prettyText(text) {
+  let out = text;
+  for (const [re, to] of prettyRules) out = out.replace(re, to);
+  return out;
+}
+function prettifyHtml(html) {
+  let skip = 0, mathDepth = 0;
+  return html
+    .split(/(<[^>]+>)/)
+    .map((part) => {
+      if (part.startsWith("<")) {
+        const open = /^<(pre|code|a|script|style)\b/i.test(part), close = /^<\/(pre|code|a|script|style)>/i.test(part);
+        if (open && !part.endsWith("/>")) skip++;
+        if (close) skip = Math.max(0, skip - 1);
+        if (mathDepth > 0) {
+          if (/^<span\b/i.test(part)) mathDepth++;
+          else if (/^<\/span>/i.test(part)) mathDepth--;
+        } else if (/^<span class="katex/i.test(part)) mathDepth = 1;
+        return part;
+      }
+      return skip || mathDepth ? part : prettyText(part);
+    })
+    .join("");
+}
+// An expression typed with LaTeX goes to KaTeX; one typed as plain text (words, unicode maths, "*")
+// is shown as text, since KaTeX would run its words together.
+function isPlainExpression(expr) {
+  if (/\\[A-Za-z]/.test(expr)) return false;
+  return /[A-Za-z]{4,}|_[A-Za-z]{2,}|\*|[²³⁴⁻½⅓⅔√∮∝★⇒≈·⟨⟩₀-₉]/.test(expr);
+}
+function renderExpression(expr) {
+  return isPlainExpression(expr) ? `<span class="eq-plain">${prettyText(escapeHtml(expr))}</span>` : renderEquation(expr);
+}
+
 function quickrefHtml(data) {
   const terms = data.keyTerms || [];
   const equations = data.keyEquations || [];
@@ -392,7 +447,7 @@ function quickrefHtml(data) {
     ? `<details class="quickref nested">
         <summary>Terms (${terms.length})</summary>
         <ul class="quickref-list">
-          ${terms.map((t) => `<li><span class="term-name">${escapeHtml(t.term)}</span> — ${escapeHtml(t.definition)}</li>`).join("")}
+          ${terms.map((t) => `<li><span class="term-name">${prettyText(escapeHtml(t.term))}</span> — ${prettyText(escapeHtml(t.definition))}</li>`).join("")}
         </ul>
       </details>`
     : "";
@@ -402,7 +457,7 @@ function quickrefHtml(data) {
         <ul class="quickref-list">
           ${equations
             .map(
-              (e) => `<li><span class="eq-name">${escapeHtml(e.name)}</span><span class="eq-expr">${renderEquation(e.expression)}</span>${e.description ? escapeHtml(e.description) : ""}</li>`
+              (e) => `<li><span class="eq-name">${prettyText(escapeHtml(e.name))}</span><span class="eq-expr">${renderExpression(e.expression)}</span>${e.description ? prettyText(escapeHtml(e.description)) : ""}</li>`
             )
             .join("")}
         </ul>
@@ -473,7 +528,7 @@ function extractSnippets(markdown, query) {
 // eager=true renders now (used when a view is swapped in already open).
 function lectureBodyHtml(l, query) {
   const bodyMarkdown = query ? extractSnippets(l.notesMarkdown, query) : l.notesMarkdown;
-  let notesHtml = marked.parse(bodyMarkdown || "*No notes generated.*");
+  let notesHtml = prettifyHtml(marked.parse(bodyMarkdown || "*No notes generated.*"));
   if (query) notesHtml = highlight(notesHtml, query);
   return notesHtml;
 }
@@ -498,7 +553,7 @@ let GUIDE_TITLES = {};
 
 function guideBodyHtml(g, query) {
   const body = query ? extractSnippets(g.notesMarkdown, query) : g.notesMarkdown;
-  let html = renderMarkdownWithMath(body || "");
+  let html = prettifyHtml(renderMarkdownWithMath(body || ""));
   // [guide:id] in a guide's text becomes a link that opens that guide.
   html = html.replace(/\[guide:([\w-]+)\]/g, (m, id) =>
     GUIDE_TITLES[id] ? `<a href="#" class="guide-link" data-guide-link="${escapeHtml(id)}">${escapeHtml(GUIDE_TITLES[id])}</a>` : m
